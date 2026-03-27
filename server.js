@@ -20,7 +20,7 @@ app.use(cors({
 
 // database connection 
 connectDB();
-const PORT = process.env.PORT || 3008;
+const PORT = process.env.PORT || 3000;
 
 // routes paths
 app.use('/api/auth', require('./routes/auth'));
