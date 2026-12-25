@@ -1,10 +1,21 @@
 {
   "info": {
-    "name": "Instagram Backend API",
-    "description": "API collection for Instagram backend with authentication endpoints",
+    "name": "InstaConnect Backend API v2",
+    "description": "Production-ready API collection for InstaConnect Backend",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+  },
   "item": [
+    {
+      "name": "Health",
+      "item": [
+        { "name": "Liveness", "request": { "method": "GET", "url": "{{baseUrl}}/health" } },
+        { "name": "Readiness", "request": { "method": "GET", "url": "{{baseUrl}}/ready" } }
+      ]
+    },
     {
       "name": "Auth",
       "item": [
@@ -12,292 +23,148 @@
           "name": "Signup",
           "request": {
             "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"john_doe\",\n  \"email\": \"john@example.com\",\n  \"password\": \"password123\",\n  \"bio\": \"Photography enthusiast and travel lover\",\n  \"avatar\": \"https://example.com/avatar.jpg\"\n}"
+              "raw": "{\n  \"username\": \"johndoe\",\n  \"email\": \"john@example.com\",\n  \"password\": \"StrongPass123!\",\n  \"bio\": \"Photography enthusiast\"\n}"
             },
-            "url": {
-              "raw": "http://localhost:3000/v1/auth/signup",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "3000",
-              "path": [
-                "api",
-                "auth",
-                "signup"
-              ]
-            },
-            "description": "Register a new user with username, email, password, bio, and avatar"
-          },
-          "response": [
-            {
-              "name": "Success Response",
-              "originalRequest": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json",
-                    "type": "text"
-                  }
-                ],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"username\": \"john_doe\",\n  \"email\": \"john@example.com\",\n  \"password\": \"password123\",\n  \"bio\": \"Photography enthusiast and travel lover\",\n  \"avatar\": \"https://example.com/avatar.jpg\"\n}"
-                },
-                "url": {
-                  "raw": "http://localhost:3000/v1/auth/signup",
-                  "protocol": "http",
-                  "host": [
-                    "localhost"
-                  ],
-                  "port": "3000",
-                  "path": [
-                    "api",
-                    "auth",
-                    "signup"
-                  ]
-                }
-              },
-              "status": "Created",
-              "code": 201,
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "{\n  \"message\": \"User signed up successfully\",\n  \"user\": {\n    \"id\": \"507f1f77bcf86cd799439011\",\n    \"username\": \"john_doe\",\n    \"email\": \"john@example.com\",\n    \"bio\": \"Photography enthusiast and travel lover\",\n    \"avatar\": \"https://example.com/avatar.jpg\"\n  },\n  \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjUwN2YxZjc3YmNmODZjZDc5OTQzOTAxMSIsImlhdCI6MTcwMDAwMDAwMCwiZXhwIjoxNzAwNjA0ODAwfQ.signature\"\n}\n"
-            }
-          ]
+            "url": "{{baseUrl}}/v1/auth/signup"
+          }
         },
         {
           "name": "Login",
           "request": {
             "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"john@example.com\",\n  \"password\": \"password123\"\n}"
+              "raw": "{\n  \"email\": \"john@example.com\",\n  \"password\": \"StrongPass123!\"\n}"
             },
-            "url": {
-              "raw": "http://localhost:3000/v1/auth/login",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "3000",
-              "path": [
-                "api",
-                "auth",
-                "login"
-              ]
+            "url": "{{baseUrl}}/v1/auth/login"
+          }
+        },
+        { "name": "Refresh Token", "request": { "method": "POST", "url": "{{baseUrl}}/v1/auth/refresh" } },
+        { "name": "Logout", "request": { "method": "POST", "url": "{{baseUrl}}/v1/auth/logout" } },
+        { "name": "Get Current User", "request": { "method": "GET", "url": "{{baseUrl}}/v1/auth/me" } },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"StrongPass123!\",\n  \"newPassword\": \"NewStrongPass456!\"\n}"
             },
-            "description": "Login with email and password"
-          },
-          "response": [
-            {
-              "name": "Success Response",
-              "originalRequest": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json",
-                    "type": "text"
-                  }
-                ],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"email\": \"john@example.com\",\n  \"password\": \"password123\"\n}"
-                },
-                "url": {
-                  "raw": "http://localhost:3000/v1/auth/login",
-                  "protocol": "http",
-                  "host": [
-                    "localhost"
-                  ],
-                  "port": "3000",
-                  "path": [
-                    "api",
-                    "auth",
-                    "login"
-                  ]
-                }
-              },
-              "status": "OK",
-              "code": 200,
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "{\n  \"message\": \"Logged in successfully\",\n  \"user\": {\n    \"id\": \"507f1f77bcf86cd799439011\",\n    \"username\": \"john_doe\",\n    \"email\": \"john@example.com\",\n    \"bio\": \"Photography enthusiast and travel lover\",\n    \"avatar\": \"https://example.com/avatar.jpg\"\n  },\n  \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjUwN2YxZjc3YmNmODZjZDc5OTQzOTAxMSIsImlhdCI6MTcwMDAwMDAwMCwiZXhwIjoxNzAwNjA0ODAwfQ.signature\"\n}\n"
-            }
-          ]
+            "url": "{{baseUrl}}/v1/auth/password"
+          }
         },
         {
-          "name": "Logout",
+          "name": "Forgot Password",
           "request": {
             "method": "POST",
-            "header": [],
-            "url": {
-              "raw": "http://localhost:5000/api/auth/logout",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "5000",
-              "path": [
-                "api",
-                "auth",
-                "logout"
-              ]
-            },
-            "description": "Logout the current user"
-          },
-          "response": []
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"john@example.com\"\n}" },
+            "url": "{{baseUrl}}/v1/auth/forgot-password"
+          }
+        },
+        {
+          "name": "Reset Password",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"password\": \"NewStrongPass456!\"\n}" },
+            "url": "{{baseUrl}}/v1/auth/reset-password/{{resetToken}}"
+          }
         }
       ]
     },
     {
-            "name": "Get Feed",
-            "request": {
-                "method": "GET",
-                "url": {"raw": "http://localhost:3000/v1/posts/feed"}
-            }
+      "name": "Users",
+      "item": [
+        { "name": "Search Users", "request": { "method": "GET", "url": "{{baseUrl}}/v1/user/search?q=john&page=1&limit=20" } },
+        {
+          "name": "Update Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"bio\": \"Updated bio\"\n}" },
+            "url": "{{baseUrl}}/v1/user/me"
+          }
         },
+        { "name": "Get Profile", "request": { "method": "GET", "url": "{{baseUrl}}/v1/user/{{userId}}" } },
+        { "name": "Follow User", "request": { "method": "POST", "url": "{{baseUrl}}/v1/user/{{targetUserId}}/follow" } },
+        { "name": "Unfollow User", "request": { "method": "POST", "url": "{{baseUrl}}/v1/user/{{targetUserId}}/unfollow" } },
+        { "name": "Get Followers", "request": { "method": "GET", "url": "{{baseUrl}}/v1/user/{{userId}}/followers?page=1&limit=20" } },
+        { "name": "Get Following", "request": { "method": "GET", "url": "{{baseUrl}}/v1/user/{{userId}}/following?page=1&limit=20" } }
+      ]
+    },
     {
-      "name": "User",
+      "name": "Posts",
       "item": [
         {
-          "name": "Get Profile",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "http://localhost:3000/v1/user/:id",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "3000",
-              "path": [
-                "api",
-                "user",
-                ":id"
-              ],
-              "variable": [
-                {
-                  "key": "id",
-                  "value": "507f1f77bcf86cd799439011"
-                }
-              ]
-            },
-            "description": "Get user profile by ID"
-          },
-          "response": []
-        },
-        {
-          "name": "Follow User",
+          "name": "Create Post",
           "request": {
             "method": "POST",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "http://localhost:3000/v1/user/follow/:id",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "3000",
-              "path": [
-                "api",
-                "user",
-                "follow",
-                ":id"
-              ],
-              "variable": [
-                {
-                  "key": "id",
-                  "value": "507f1f77bcf86cd799439012"
-                }
-              ]
-            },
-            "description": "Follow a user"
-          },
-          "response": []
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"caption\": \"Hello InstaConnect!\",\n  \"image\": \"https://example.com/photo.jpg\"\n}" },
+            "url": "{{baseUrl}}/v1/post"
+          }
         },
+        { "name": "Get Personalized Feed", "request": { "method": "GET", "url": "{{baseUrl}}/v1/post/feed?limit=10&sort=latest" } },
+        { "name": "Get User Posts", "request": { "method": "GET", "url": "{{baseUrl}}/v1/post/user/{{userId}}?page=1&limit=20" } },
+        { "name": "Get Post By ID", "request": { "method": "GET", "url": "{{baseUrl}}/v1/post/{{postId}}" } },
         {
-          "name": "Unfollow User",
+          "name": "Update Post",
           "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "http://localhost:3000/v1/user/unfollow/:id",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "3000",
-              "path": [
-                "api",
-                "user",
-                "unfollow",
-                ":id"
-              ],
-              "variable": [
-                {
-                  "key": "id",
-                  "value": "507f1f77bcf86cd799439012"
-                }
-              ]
-            },
-            "description": "Unfollow a user"
-          },
-          "response": []
-        }
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"caption\": \"Updated caption\"\n}" },
+            "url": "{{baseUrl}}/v1/post/{{postId}}"
+          }
+        },
+        { "name": "Delete Post", "request": { "method": "DELETE", "url": "{{baseUrl}}/v1/post/{{postId}}" } },
+        { "name": "Toggle Like Post", "request": { "method": "POST", "url": "{{baseUrl}}/v1/post/{{postId}}/like" } }
       ]
-    }
-  ],
-  "variable": [
+    },
     {
-      "key": "token",
-      "value": "",
-      "type": "string"
+      "name": "Comments",
+      "item": [
+        {
+          "name": "Add Comment",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"text\": \"Awesome post!\"\n}" },
+            "url": "{{baseUrl}}/v1/comment/{{postId}}"
+          }
+        },
+        { "name": "Get Post Comments", "request": { "method": "GET", "url": "{{baseUrl}}/v1/comment/{{postId}}?page=1&limit=20" } },
+        {
+          "name": "Update Comment",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"text\": \"Edited comment\"\n}" },
+            "url": "{{baseUrl}}/v1/comment/{{commentId}}"
+          }
+        },
+        { "name": "Delete Comment", "request": { "method": "DELETE", "url": "{{baseUrl}}/v1/comment/{{commentId}}" } },
+        { "name": "Toggle Like Comment", "request": { "method": "POST", "url": "{{baseUrl}}/v1/comment/like/{{commentId}}" } }
+      ]
+    },
+    {
+      "name": "Uploads",
+      "item": [
+        {
+          "name": "Upload Media",
+          "request": {
+            "method": "POST",
+            "body": { "mode": "formdata", "formdata": [{ "key": "file", "type": "file", "src": "" }] },
+            "url": "{{baseUrl}}/v1/upload"
+          }
+        },
+        { "name": "Delete Media", "request": { "method": "DELETE", "url": "{{baseUrl}}/v1/upload/sample_id?resourceType=image" } }
+      ]
     }
   ]
 }

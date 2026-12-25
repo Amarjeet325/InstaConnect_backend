@@ -1,42 +1,52 @@
-const express = require('express');
-const cookieParser = require('cookie-parser');
-const cors = require('cors');
-require('dotenv').config();
-const connectDB = require('./config/db');
+const env = require('./src/config/env');
+const logger = require('./src/config/logger');
+const { connectDB, disconnectDB } = require('./src/config/db');
+const { initRedis, disconnectRedis } = require('./src/config/redis');
+const app = require('./src/app');
 
+let server;
 
-const app = express();
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-app.use(cookieParser());
+const shutdown = async (signal, exitCode = 0) => {
+  logger.info({ signal }, 'Shutting down server gracefully');
 
-app.get("/", (req, res) => {
-  res.send("Backend is running 🚀");
+  if (server) {
+    await new Promise((resolve) => {
+      server.close(() => {
+        logger.info('HTTP server closed');
+        resolve();
+      });
+    });
+  }
+
+  await Promise.allSettled([disconnectDB(), disconnectRedis()]);
+  process.exit(exitCode);
+};
+
+process.on('uncaughtException', (err) => {
+  logger.fatal({ err }, 'Uncaught exception');
+  shutdown('uncaughtException', 1);
 });
 
-app.use(cors({
-  origin: 'http://localhost:5173', // Allow your Vite frontend
-  methods: ['GET', 'POST', 'PUT', 'DELETE'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
-  credentials: true
-}));
-
-
-// database connection 
-connectDB();
-const PORT = process.env.PORT || 3000;
-
-// routes paths
-app.use('/v1/auth', require('./routes/auth'));
-app.use('/v1/user', require('./routes/user'));
-app.use('/v1/post', require('./routes/post'));
-app.use('/v1/comment', require('./routes/comment'));
-
-app.use("/v1/upload", require("./routes/uploadRoutes"));
-
-// error handler middleware
-app.use(require('./middleware/errorHandler'));
-
-app.listen(PORT, () => {
-  console.log(`Server listninig on port ${PORT}`);
+process.on('unhandledRejection', (reason) => {
+  logger.fatal({ err: reason }, 'Unhandled promise rejection');
+  shutdown('unhandledRejection', 1);
 });
+
+process.on('SIGTERM', () => shutdown('SIGTERM', 0));
+process.on('SIGINT', () => shutdown('SIGINT', 0));
+
+const start = async () => {
+  try {
+    await connectDB();
+    initRedis();
+
+    server = app.listen(env.port, () => {
+      logger.info({ port: env.port, env: env.nodeEnv }, 'InstaConnect server listening');
+    });
+  } catch (err) {
+    logger.fatal({ err }, 'Failed to start server');
+    process.exit(1);
+  }
+};
+
+start();
