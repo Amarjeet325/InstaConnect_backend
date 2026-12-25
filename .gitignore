@@ -1,24 +1,22 @@
 # Dependencies
-node_modules/
+**/node_modules/
 
 # Environment variables
-.env
-.env.*
-!.env.example
+**/.env
+**/.env.*
+!**/.env.example
 
-# Logs
-logs/
+# Next.js
+**/.next/
+**/out/
+
+# Logs & temp
+**/logs/
+**/tmp/
 *.log
-npm-debug.log*
 
 # Testing & coverage
-coverage/
-
-# Build & temp
-dist/
-build/
-uploads/
-tmp/
+**/coverage/
 
 # OS & editor
 .DS_Store
